@@ -1,0 +1,10 @@
+
+{
+  "Name": "Single Slime Hutch",
+  "Author": "Rowan1310",
+  "Version": "1.0.0",
+  "Description": "Limits a Slime Hutch to one slime and increases daily Slime Ball production and contents.",
+  "UniqueID": "Rowan1310.SingleSlimeHutch",
+  "EntryDll": "SingleSlimeHutch.dll",
+  "MinimumApiVersion": "4.0.0"
+}
