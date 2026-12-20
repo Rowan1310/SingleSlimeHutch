@@ -1,0 +1,60 @@
+
+name: Build SingleSlimeHutch
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Verify game references
+        run: |
+          required=(
+            "game-libs/StardewModdingAPI.dll"
+            "game-libs/Stardew Valley.dll"
+            "game-libs/StardewValley.GameData.dll"
+            "game-libs/0Harmony.dll"
+            "game-libs/MonoGame.Framework.dll"
+            "game-libs/SMAPI.Toolkit.CoreInterfaces.dll"
+            "game-libs/xTile.dll"
+          )
+
+          for file in "${required[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "::error::Missing reference: $file"
+              exit 1
+            fi
+          done
+
+      - name: Build
+        run: dotnet build SingleSlimeHutch.csproj --configuration Release
+
+      - name: Prepare mod package
+        run: |
+          mkdir -p publish/SingleSlimeHutch
+
+          cp bin/Release/net9.0/SingleSlimeHutch.dll publish/SingleSlimeHutch/
+          cp manifest.json publish/SingleSlimeHutch/
+
+          cd publish
+          zip -r SingleSlimeHutch.zip SingleSlimeHutch
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SingleSlimeHutch
+          path: publish/SingleSlimeHutch.zip
